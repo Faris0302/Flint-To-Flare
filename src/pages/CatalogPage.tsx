@@ -4,7 +4,7 @@ import { AlertCircle, RefreshCw, Search } from 'lucide-react';
 import { CATEGORY_INFO } from '../data/products';
 import type { AudienceFocus, CategorySlug, Product, SortOption } from '../types/store';
 import {
-  fetchCatalogProducts,
+  loadCatalogProducts,
   getSkeletonCountForCategory,
 } from '../utils/catalog';
 import { ProductCard } from '../components/ProductCard';
@@ -70,7 +70,7 @@ export function CatalogPage() {
       setIsLoading(true);
       setLoadError(null);
 
-      fetchCatalogProducts({
+      loadCatalogProducts({
         category: resolvedCategory,
         audience: resolvedCategory === 'jewellery' ? audience : 'all',
         searchQuery: debouncedQuery,

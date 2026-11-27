@@ -6,6 +6,7 @@ import type {
   Product,
   SortOption,
 } from '../types/store';
+import { PRODUCTS } from '../data/products';
 
 export const FREE_SHIPPING_THRESHOLD = 200;
 export const STANDARD_SHIPPING_FEE = 14;
@@ -146,7 +147,7 @@ export function getSkeletonCountForCategory(category: CategorySlug): number {
   }
 }
 
-export interface FetchCatalogOptions {
+export interface CatalogLoadOptions {
   category: CategorySlug;
   audience?: AudienceFocus;
   searchQuery?: string;
@@ -155,9 +156,8 @@ export interface FetchCatalogOptions {
   signal?: AbortSignal;
 }
 
-export async function fetchCatalogProducts(
-  options: FetchCatalogOptions,
-  fetcher: typeof fetch = fetch,
+export async function loadCatalogProducts(
+  options: CatalogLoadOptions,
 ): Promise<Product[]> {
   const {
     category,
@@ -172,26 +172,15 @@ export async function fetchCatalogProducts(
     throw new DOMException('Catalog fetch aborted', 'AbortError');
   }
 
-  const params = new URLSearchParams({
-    category,
-    audience,
-    sortBy,
-  });
-  if (searchQuery.trim().length > 0) {
-    params.set('q', searchQuery.trim());
-  }
-
   const start = Date.now();
-  const response = await fetcher(`/api/products?${params.toString()}`, {
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Unable to load catalog (${response.status})`);
-  }
-
-  const data = (await response.json()) as { products?: Product[] };
-  const products = Array.isArray(data.products) ? data.products : [];
+  const products = sortProducts(
+    filterProducts(PRODUCTS, {
+      category,
+      audience,
+      searchQuery,
+    }),
+    sortBy,
+  );
 
   const elapsed = Date.now() - start;
   const remaining = minDelayMs - elapsed;

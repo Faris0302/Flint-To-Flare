@@ -4,10 +4,10 @@ import { PRODUCTS } from '../data/products';
 import { getCatalogResponse } from '../server/catalog';
 import {
   calculateCartSummary,
-  fetchCatalogProducts,
   filterProducts,
   FREE_SHIPPING_THRESHOLD,
   getSkeletonCountForCategory,
+  loadCatalogProducts,
   sortProducts,
   STANDARD_SHIPPING_FEE,
   validateCheckoutForm,
@@ -146,48 +146,31 @@ test('getSkeletonCountForCategory maps each collection to balanced grid counts',
   assert.equal(getSkeletonCountForCategory('home-goods'), 2);
 });
 
-test('fetchCatalogProducts passes filters, handles server errors, and supports abort', async () => {
-  let requestedUrl = '';
-  const mockFetcher: typeof fetch = async (input) => {
-    requestedUrl = String(input);
-    return new Response(
-      JSON.stringify({ products: PRODUCTS.slice(0, 2) }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    );
-  };
+test('loadCatalogProducts filters and sorts local data and supports abort', async () => {
+  const results = await loadCatalogProducts({
+    category: 'jewellery',
+    audience: 'women',
+    sortBy: 'price-asc',
+    minDelayMs: 0,
+  });
+  assert.equal(results.length, 3);
+  assert.ok(results.every((product) => product.audience === 'women'));
+  assert.ok(results[0]!.price <= results[results.length - 1]!.price);
 
-  const results = await fetchCatalogProducts(
-    {
-      category: 'jewellery',
-      audience: 'women',
-      searchQuery: 'vermeil',
-      sortBy: 'price-asc',
-      minDelayMs: 0,
-    },
-    mockFetcher,
-  );
-  assert.equal(results.length, 2);
-  assert.ok(requestedUrl.includes('category=jewellery'));
-  assert.ok(requestedUrl.includes('audience=women'));
-  assert.ok(requestedUrl.includes('q=vermeil'));
-  assert.ok(requestedUrl.includes('sortBy=price-asc'));
-
-  const errorFetcher: typeof fetch = async () =>
-    new Response('Server error', { status: 500 });
-  await assert.rejects(
-    () =>
-      fetchCatalogProducts(
-        { category: 'all', minDelayMs: 0 },
-        errorFetcher,
-      ),
-    /Unable to load catalog \(500\)/,
-  );
+  const searchResults = await loadCatalogProducts({
+    category: 'all',
+    searchQuery: 'T700',
+    minDelayMs: 0,
+  });
+  assert.equal(searchResults.length, 1);
+  assert.equal(searchResults[0]?.slug, 'apex-t700-carbon-paddle');
 
   const controller = new AbortController();
-  const pending = fetchCatalogProducts(
-    { category: 'all', minDelayMs: 500, signal: controller.signal },
-    mockFetcher,
-  );
+  const pending = loadCatalogProducts({
+    category: 'all',
+    minDelayMs: 500,
+    signal: controller.signal,
+  });
   controller.abort();
   await assert.rejects(() => pending, (err: Error) => err.name === 'AbortError');
 });
