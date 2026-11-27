@@ -1,0 +1,6 @@
+{
+  "name": "Flint To Flare",
+  "description": "Curated unisex and women's fine jewellery, architectural home goods, and precision pickleball equipment with an interactive 3D studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
