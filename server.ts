@@ -5,12 +5,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, type Content } from '@google/genai';
 import { PRODUCTS } from './src/data/products.ts';
-import { filterProducts, sortProducts } from './src/utils/catalog.ts';
+import { getCatalogResponse } from './src/server/catalog.ts';
 import {
   type ContactFormState,
   validateContactForm,
 } from './src/utils/contact.ts';
-import type { AudienceFocus, CategorySlug, SortOption } from './src/types/store.ts';
 
 dotenv.config();
 
@@ -65,35 +64,7 @@ async function startServer() {
   });
 
   app.get('/api/products', (req, res) => {
-    const rawCategory = String(req.query.category ?? 'all');
-    const category: CategorySlug =
-      rawCategory === 'jewellery' ||
-      rawCategory === 'home-goods' ||
-      rawCategory === 'pickleball'
-        ? rawCategory
-        : 'all';
-
-    const rawAudience = String(req.query.audience ?? 'all');
-    const audience: AudienceFocus =
-      rawAudience === 'women' || rawAudience === 'unisex' ? rawAudience : 'all';
-
-    const rawSort = String(req.query.sortBy ?? 'featured');
-    const sortBy: SortOption =
-      rawSort === 'price-asc' || rawSort === 'price-desc' ? rawSort : 'featured';
-
-    const searchQuery = String(req.query.q ?? '');
-
-    const filtered = filterProducts(PRODUCTS, {
-      category,
-      audience: category === 'jewellery' ? audience : 'all',
-      searchQuery,
-    });
-    const sorted = sortProducts(filtered, sortBy);
-
-    res.json({
-      products: sorted,
-      total: sorted.length,
-    });
+    res.json(getCatalogResponse(new URL(req.originalUrl, 'http://localhost').searchParams));
   });
 
   app.post('/api/contact', (req, res) => {

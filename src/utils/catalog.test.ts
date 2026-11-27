@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRODUCTS } from '../data/products';
+import { getCatalogResponse } from '../server/catalog';
 import {
   calculateCartSummary,
   fetchCatalogProducts,
@@ -46,6 +47,23 @@ test('sortProducts orders prices ascending and descending without mutating input
   assert.equal(PRODUCTS[0]?.id, originalFirst);
   assert.ok(asc[0]!.price <= asc[asc.length - 1]!.price);
   assert.ok(desc[0]!.price >= desc[desc.length - 1]!.price);
+});
+
+test('getCatalogResponse returns filtered and sorted catalog data', () => {
+  const response = getCatalogResponse(
+    new URLSearchParams({
+      category: 'jewellery',
+      audience: 'women',
+      sortBy: 'price-asc',
+    }),
+  );
+
+  assert.equal(response.total, 3);
+  assert.equal(response.products.length, 3);
+  assert.ok(
+    response.products[0]!.price <= response.products[response.products.length - 1]!.price,
+  );
+  assert.ok(response.products.every((product) => product.audience === 'women'));
 });
 
 test('calculateCartSummary computes subtotal, shipping threshold, and totals', () => {
