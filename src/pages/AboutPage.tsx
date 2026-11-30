@@ -36,8 +36,6 @@ const LEADERSHIP_TEAM = [
   {
     name: 'Touha Mushir',
     role: 'Chief Executive Officer (CEO)',
-    image: '/assets/aistudio/touha-ceo_341e0ac0.webp',
-    alt: 'Touha Mushir, Chief Executive Officer of Flint To Flare',
     paragraphs: [
       "Touha Mushir leads Flint To Flare with a focus on strategic direction, business development, and long-term organizational growth. As Chief Executive Officer, Touha oversees the company's overall vision, guiding its operations, brand development, and commitment to delivering quality products and meaningful customer experiences.",
       'With an emphasis on innovation, leadership, and excellence, Touha is dedicated to building Flint To Flare into a distinctive brand that brings together fine jewellery, thoughtfully designed home goods, and premium pickleball equipment.',
@@ -47,8 +45,6 @@ const LEADERSHIP_TEAM = [
   {
     name: 'Nabiha',
     role: 'Chief Operating Officer (COO)',
-    image: '/assets/aistudio/nabiha-coo_6d15469b.webp',
-    alt: 'Nabiha, Chief Operating Officer of Flint To Flare',
     paragraphs: [
       "Nabiha serves as Chief Operating Officer at Flint To Flare, overseeing the company's operational direction and supporting the effective execution of its business objectives. Her role focuses on operational coordination, organizational efficiency, and maintaining consistency across the company's business activities.",
       "Through a commitment to structured management, collaboration, and operational excellence, Nabiha contributes to translating the company's strategic vision into effective day-to-day execution while supporting its continued development.",
@@ -205,19 +201,9 @@ export function AboutPage() {
           {LEADERSHIP_TEAM.map((leader) => (
             <article
               key={leader.name}
-              className="bg-[#EFECE6]/55 border border-black/[0.08] grid grid-cols-1 sm:grid-cols-12 overflow-hidden"
+              className="bg-[#EFECE6]/55 border border-black/[0.08]"
             >
-              <div className="sm:col-span-5 aspect-[3/4] sm:aspect-auto bg-[#EFECE6] overflow-hidden border-b sm:border-b-0 sm:border-r border-black/[0.08]">
-                <img
-                  src={leader.image}
-                  alt={leader.alt}
-                  width={1086}
-                  height={1448}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-
-              <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
+              <div className="p-6 sm:p-7 flex flex-col justify-between gap-5">
                 <div className="space-y-3">
                   <div>
                     <p className="text-xs font-medium text-[#B85D19]">
