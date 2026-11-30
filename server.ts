@@ -11,7 +11,7 @@ import {
   validateContactForm,
 } from './src/utils/contact.ts';
 
-dotenv.config();
+dotenv.config({ path: ['.env.local', '.env'] });
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -100,7 +100,7 @@ async function startServer() {
     if (!ai) {
       res.status(503).json({
         error:
-          'Studio Concierge is waiting for a Gemini API key. Check Settings > Secrets to attach GEMINI_API_KEY.',
+          'Studio Concierge is unavailable because GEMINI_API_KEY is not configured. Add it to .env.local and restart the server, or set it in AI Studio Settings > Secrets.',
       });
       return;
     }
